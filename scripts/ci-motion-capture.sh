@@ -17,18 +17,26 @@ adb install -r -g "$APK" || true
 adb shell pm grant $PKG android.permission.CAMERA || true
 adb shell pm grant $PKG android.permission.ACCESS_FINE_LOCATION || true
 adb shell pm grant $PKG android.permission.ACCESS_COARSE_LOCATION || true
-adb shell pm grant $PKG android.permission.READ_MEDIA_IMAGES || true
 
-adb shell am start -W -n $PKG/.MainActivity || true
-sleep 5
+LAUNCHER=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$PKG" | tail -1 | tr -d '\r')
+echo "LAUNCHER=$LAUNCHER"
+export ACT_LAUNCHER="$LAUNCHER"
+
+adb shell am start -W -n "$LAUNCHER" || adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 || true
+sleep 6
+echo "== focus =="
+adb shell dumpsys window 2>/dev/null | grep -i "mCurrentFocus\|mFocusedApp" | head -3 || true
+adb exec-out screencap -p > "$OUT/01-launched.png" || true
 
 adb shell screenrecord --bit-rate 8000000 --time-limit 150 /sdcard/motion.mp4 &
 sleep 1
 
-python3 scripts/ci-drive-ui.py "$OUT" || true
+ACT_LAUNCHER="$LAUNCHER" python3 scripts/ci-drive-ui.py "$OUT" || true
 
 sleep 1
 adb shell pkill -INT screenrecord || true
 sleep 3
 adb pull /sdcard/motion.mp4 "$OUT/motion.mp4" || true
+echo "== crash check =="
+adb logcat -d -b crash 2>/dev/null | tail -40 || true
 ls -lh "$OUT"
