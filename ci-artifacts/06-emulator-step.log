@@ -11,7 +11,7 @@
 + echo '== kvm =='
 == kvm ==
 + ls -l /dev/kvm
-crw-rw---- 1 root kvm 10, 232 Dec 17 07:56 /dev/kvm
+crw-rw---- 1 root kvm 10, 232 Dec 17 08:12 /dev/kvm
 + sudo chmod 666 /dev/kvm
 + echo '== accel check =='
 == accel check ==
@@ -27,8 +27,8 @@ scripts/ci-emulator.sh: line 18: /usr/local/lib/android/sdk/emulator/emulator: N
 + echo '== create avd (720x1280 to raise the software-rendered frame rate) =='
 == create avd (720x1280 to raise the software-rendered frame rate) ==
 + tail -3
-+ avdmanager create avd -n ci34 -k 'system-images;android-34;google_apis;x86_64' -d pixel_6 --force
 + echo no
++ avdmanager create avd -n ci34 -k 'system-images;android-34;google_apis;x86_64' -d pixel_6 --force
 Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
 + CFG=/home/runner/.android/avd/ci34.avd/config.ini
 + sed -i -E 's/^hw.lcd.width=.*/hw.lcd.width=720/; s/^hw.lcd.height=.*/hw.lcd.height=1280/; s/^hw.lcd.density=.*/hw.lcd.density=320/' /home/runner/.android/avd/ci34.avd/config.ini
@@ -43,19 +43,19 @@ hw.lcd.vsync=60
 hw.lcd.width=720
 + ls -l /home/runner/.android/avd
 total 8
-drwxr-xr-x 2 runner runner 4096 Dec 17 08:01 ci34.avd
--rw-r--r-- 1 runner runner  103 Dec 17 08:01 ci34.ini
+drwxr-xr-x 2 runner runner 4096 Dec 17 08:16 ci34.avd
+-rw-r--r-- 1 runner runner  103 Dec 17 08:16 ci34.ini
 + /usr/local/lib/android/sdk/emulator/emulator -list-avds
 ci34
 + ACCEL='-accel on'
 + '[' -e /dev/kvm ']'
 + echo 'accel flags: -accel on'
 accel flags: -accel on
-+ EMU_PID=2766
-+ nohup /usr/local/lib/android/sdk/emulator/emulator -avd ci34 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back emulated -memory 3072 -accel on
-+ echo 'emulator pid=2766'
-emulator pid=2766
++ EMU_PID=2763
++ echo 'emulator pid=2763'
+emulator pid=2763
 + adb start-server
++ nohup /usr/local/lib/android/sdk/emulator/emulator -avd ci34 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back emulated -memory 3072 -accel on
 * daemon not running; starting now at tcp:5037
 * daemon started successfully
 + timeout 300 adb wait-for-device
@@ -70,7 +70,7 @@ emulator pid=2766
 + echo '  poll 1 boot=[]'
   poll 1 boot=[]
 + '[' '' = 1 ']'
-+ kill -0 2766
++ kill -0 2763
 + sleep 10
 + for i in $(seq 1 60)
 ++ adb shell getprop sys.boot_completed
@@ -79,11 +79,11 @@ emulator pid=2766
 + echo '  poll 2 boot=[]'
   poll 2 boot=[]
 + '[' '' = 1 ']'
-+ kill -0 2766
++ kill -0 2763
 + sleep 10
 + for i in $(seq 1 60)
-++ tr -d '\r'
 ++ adb shell getprop sys.boot_completed
+++ tr -d '\r'
 + BOOT=1
 + echo '  poll 3 boot=[1]'
   poll 3 boot=[1]
@@ -98,7 +98,7 @@ booted after 30s
 + adb shell settings put system screen_off_timeout 1800000
 + adb shell settings put global window_animation_scale 1.0
 + adb shell settings put global transition_animation_scale 1.0
-+ adb shell settings put global animator_duration_scale 1.0
++ adb shell settings put global animator_duration_scale 5.0
 + adb devices
 List of devices attached
 emulator-5554	device
@@ -135,130 +135,94 @@ Starting: Intent { cmp=com.geotagcamera.geotagginglocationonphoto.cn/com.geotagc
 Status: ok
 LaunchState: COLD
 Activity: com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity
-TotalTime: 3839
-WaitTime: 3855
+TotalTime: 3259
+WaitTime: 3261
 Complete
 + sleep 6
 + echo '== focus =='
 == focus ==
-+ grep -i 'mCurrentFocus\|mFocusedApp'
 + adb shell dumpsys window
++ grep -i 'mCurrentFocus\|mFocusedApp'
 + head -3
-  mCurrentFocus=Window{1b9ce3e u0 com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity}
-  mFocusedApp=ActivityRecord{3a180cb u0 com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity t8}
+  mCurrentFocus=Window{339a4ed u0 com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity}
+  mFocusedApp=ActivityRecord{4c0f81c u0 com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity t8}
 + adb exec-out screencap -p
 + sleep 1
 + adb shell screenrecord --bit-rate 8000000 --time-limit 150 /sdcard/motion.mp4
 + ACT_LAUNCHER=com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity
 + python3 scripts/ci-drive-ui.py ci-artifacts
 screen: 720x1280
-focus: mCurrentFocus=Window{1b9ce3e u0 com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity}
+focus: mCurrentFocus=Window{339a4ed u0 com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity}
 tap [继续] -> 继续 @ 360,1228
 tap [继续] -> 继续 @ 360,1190
 settle: nothing to dismiss
-shot ci-artifacts/02-camera.png (56096 bytes)
+shot ci-artifacts/02-camera.png (44990 bytes)
 tap gear @ 652,192
-shot ci-artifacts/03-settings.png (67203 bytes)
-tap tab 相册 (fallback) @ 450,1212
+shot ci-artifacts/03-settings.png (61707 bytes)
+tap tab 相册 @ 452,1184
 tap tab 加水印 @ 268,1184
 tap tab 设置 @ 636,1184
 tap tab 相册 @ 452,1184
 tap tab 设置 @ 636,1184
-entry 关于与法律信息 not found after scrolling
-shot ci-artifacts/04-missing-0.png (93535 bytes)
+open [关于与法律信息] @ 249,829
+shot ci-artifacts/05-sub-0.png (243413 bytes)
+shot ci-artifacts/05-back-0.png (86085 bytes)
 entry 离线地图 not found after scrolling
-shot ci-artifacts/04-missing-1.png (85587 bytes)
+shot ci-artifacts/04-missing-1.png (84659 bytes)
 tap tab 拍照 @ 84,1184
-shot ci-artifacts/05-back-camera.png (77010 bytes)
-shot ci-artifacts/06-coldstart-main.png (56654 bytes)
-focus: mCurrentFocus=Window{c81d8d2 u0 com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity}
+shot ci-artifacts/05-back-camera.png (75276 bytes)
+shot ci-artifacts/06-coldstart-main.png (59788 bytes)
+focus: mCurrentFocus=Window{1b41098 u0 com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity}
 + sleep 1
 + adb shell pkill -INT screenrecord
++ true
 + sleep 3
 + adb pull /sdcard/motion.mp4 ci-artifacts/motion.mp4
-/sdcard/motion.mp4: 1 file pulled, 0 skipped. 121.5 MB/s (9098547 bytes in 0.071s)
+/sdcard/motion.mp4: 1 file pulled, 0 skipped. 94.0 MB/s (10412335 bytes in 0.106s)
 + echo '== crash check =='
 == crash check ==
 + adb logcat -d -b crash
 + tail -40
-12-17 08:01:42.844  2972  2972 F DEBUG   :     r8  ffffffffffffffff  r9  00007ffc041d80a0  r10 00000000000042a6  r11 0000000000000217
-12-17 08:01:42.844  2972  2972 F DEBUG   :     r12 00007b93141424aa  r13 00007b931a5a0344  r14 00007b94e76a0ed0  r15 0000000000000000
-12-17 08:01:42.844  2972  2972 F DEBUG   :     rdi 00007b9329f3ef20  rsi 0000000000000000
-12-17 08:01:42.844  2972  2972 F DEBUG   :     rbp 00007b931a5a0230  rsp 00007b931a5a0080  rip 00007b93254ad573
-12-17 08:01:42.844  2972  2972 F DEBUG   : 34 total frames
-12-17 08:01:42.844  2972  2972 F DEBUG   : backtrace:
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #00 pc 00000000028a2573  /data/app/~~u624h73qM93mx4cEi8G27w==/com.google.android.trichromelibrary_567263637-D2fxvv-LhrxMuAHcjpgwDQ==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #01 pc 00000000028a0377  /data/app/~~u624h73qM93mx4cEi8G27w==/com.google.android.trichromelibrary_567263637-D2fxvv-LhrxMuAHcjpgwDQ==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (Java_J_N_M81WqFvs+87) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #02 pc 0000000000391a4b  /apex/com.android.art/lib64/libart.so (art_quick_generic_jni_trampoline+219) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #03 pc 000000000036ec95  /apex/com.android.art/lib64/libart.so (nterp_helper+165) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #04 pc 00000000001824aa  /data/app/~~SnM2GPCNMLZDGeABlFsZBA==/com.google.android.webview-st8aR1SIylzVSg5KwwjTvQ==/WebViewGoogle.apk (gP.d+210)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #05 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #06 pc 000000000018239e  /data/app/~~SnM2GPCNMLZDGeABlFsZBA==/com.google.android.webview-st8aR1SIylzVSg5KwwjTvQ==/WebViewGoogle.apk (gP.b+38)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #07 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #08 pc 00000000000f05ee  /data/app/~~SnM2GPCNMLZDGeABlFsZBA==/com.google.android.webview-st8aR1SIylzVSg5KwwjTvQ==/WebViewGoogle.apk (ta.<init>+18)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #09 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #10 pc 000000000026df8a  /data/app/~~SnM2GPCNMLZDGeABlFsZBA==/com.google.android.webview-st8aR1SIylzVSg5KwwjTvQ==/WebViewGoogle.apk (com.android.webview.chromium.WebViewChromiumFactoryProvider.getCookieManager+26)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #11 pc 00000000007acc5a  /system/framework/x86_64/boot-framework.oat (android.webkit.CookieManager.getInstance+74) (BuildId: e4c2202f7e80276bcdbfa046249d896342205aa9)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #12 pc 000000000036ec95  /apex/com.android.art/lib64/libart.so (nterp_helper+165) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #13 pc 0000000000437b1a  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.web.webview.i.a.a.a.invokeSuspend+10)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #14 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #15 pc 00000000000da95e  /product/priv-app/Velvet/Velvet.apk (i.c.b.a.a.resumeWith+26)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #16 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #17 pc 0000000000147c9c  /product/priv-app/Velvet/Velvet.apk (kotlinx.coroutines.bk.run+216)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #18 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #19 pc 0000000000504188  /product/priv-app/Velvet/Velvet.apk (com.google.apps.tiktok.coroutines.f.run+4)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #20 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #21 pc 00000000003bcef0  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.i.ae.run+4)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #22 pc 00000000002f2a29  /system/framework/x86_64/boot.oat (java.util.concurrent.ThreadPoolExecutor.runWorker+857) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #23 pc 00000000002ef4f4  /system/framework/x86_64/boot.oat (java.util.concurrent.ThreadPoolExecutor$Worker.run+68) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #24 pc 000000000037084a  /apex/com.android.art/lib64/libart.so (nterp_helper+7258) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #25 pc 00000000003c058a  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.i.k.run+14)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #26 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #27 pc 00000000003c0a5e  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.i.p.run+46)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #28 pc 0000000000175324  /system/framework/x86_64/boot.oat (java.lang.Thread.run+84) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #29 pc 00000000003784c4  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #30 pc 00000000003c535c  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+204) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #31 pc 0000000000853176  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1510) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #32 pc 00000000000cd06a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+58) (BuildId: fa337969c798946280caa45e2d71a2e7)
-12-17 08:01:42.844  2972  2972 F DEBUG   :       #33 pc 0000000000062d88  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+56) (BuildId: fa337969c798946280caa45e2d71a2e7)
 + ls -lh ci-artifacts
-total 15M
--rw-r--r-- 1 runner runner  626 Dec 17 07:56 00-env.log
--rw-r--r-- 1 runner runner 113K Dec 17 08:01 01-launched.png
--rw-r--r-- 1 runner runner 1.2K Dec 17 07:56 01-sdk.log
--rw-r--r-- 1 runner runner  70K Dec 17 07:56 02-after-onboarding.png
--rw-r--r-- 1 runner runner  55K Dec 17 08:02 02-camera.png
--rw-r--r-- 1 runner runner  424 Dec 17 07:56 02-patch.log
--rw-r--r-- 1 runner runner 4.9K Dec 17 08:00 03-build.log
--rw-r--r-- 1 runner runner 1.3M Dec 17 07:56 03-missing-加水印.png
--rw-r--r-- 1 runner runner 1.3M Dec 17 07:56 03-missing-拍照.png
--rw-r--r-- 1 runner runner 1.3M Dec 17 07:56 03-missing-相册.png
--rw-r--r-- 1 runner runner 1.3M Dec 17 07:56 03-missing-设置.png
--rw-r--r-- 1 runner runner  66K Dec 17 08:02 03-settings.png
--rw-r--r-- 1 runner runner  92K Dec 17 08:03 04-missing-0.png
--rw-r--r-- 1 runner runner  84K Dec 17 08:03 04-missing-1.png
--rw-r--r-- 1 runner runner  11K Dec 17 08:04 04-record.log
--rw-r--r-- 1 runner runner 202K Dec 17 07:56 05-back-1.png
--rw-r--r-- 1 runner runner  76K Dec 17 08:03 05-back-camera.png
--rw-r--r-- 1 runner runner 124K Dec 17 07:56 05-sub-1.png
--rw-r--r-- 1 runner runner  16K Dec 17 08:01 05-sysimage.log
--rw-r--r-- 1 runner runner  56K Dec 17 08:03 06-coldstart-main.png
--rw-r--r-- 1 runner runner  16K Dec 17 08:04 06-emulator-step.log
--rw-r--r-- 1 runner runner  14K Dec 17 08:01 emulator.log
--rw-r--r-- 1 runner runner 8.7M Dec 17 08:04 motion.mp4
+total 17M
+-rw-r--r-- 1 runner runner  626 Dec 17 08:12 00-env.log
+-rw-r--r-- 1 runner runner 111K Dec 17 08:17 01-launched.png
+-rw-r--r-- 1 runner runner 1.2K Dec 17 08:12 01-sdk.log
+-rw-r--r-- 1 runner runner  70K Dec 17 08:12 02-after-onboarding.png
+-rw-r--r-- 1 runner runner  44K Dec 17 08:17 02-camera.png
+-rw-r--r-- 1 runner runner  424 Dec 17 08:12 02-patch.log
+-rw-r--r-- 1 runner runner 4.9K Dec 17 08:15 03-build.log
+-rw-r--r-- 1 runner runner 1.3M Dec 17 08:12 03-missing-加水印.png
+-rw-r--r-- 1 runner runner 1.3M Dec 17 08:12 03-missing-拍照.png
+-rw-r--r-- 1 runner runner 1.3M Dec 17 08:12 03-missing-相册.png
+-rw-r--r-- 1 runner runner 1.3M Dec 17 08:12 03-missing-设置.png
+-rw-r--r-- 1 runner runner  61K Dec 17 08:17 03-settings.png
+-rw-r--r-- 1 runner runner  92K Dec 17 08:12 04-missing-0.png
+-rw-r--r-- 1 runner runner  83K Dec 17 08:19 04-missing-1.png
+-rw-r--r-- 1 runner runner 4.1K Dec 17 08:19 04-record.log
+-rw-r--r-- 1 runner runner  85K Dec 17 08:18 05-back-0.png
+-rw-r--r-- 1 runner runner 202K Dec 17 08:12 05-back-1.png
+-rw-r--r-- 1 runner runner  74K Dec 17 08:19 05-back-camera.png
+-rw-r--r-- 1 runner runner 238K Dec 17 08:18 05-sub-0.png
+-rw-r--r-- 1 runner runner 124K Dec 17 08:12 05-sub-1.png
+-rw-r--r-- 1 runner runner  16K Dec 17 08:16 05-sysimage.log
+-rw-r--r-- 1 runner runner  59K Dec 17 08:19 06-coldstart-main.png
+-rw-r--r-- 1 runner runner 8.4K Dec 17 08:19 06-emulator-step.log
+-rw-r--r-- 1 runner runner  14K Dec 17 08:16 emulator.log
+-rw-r--r-- 1 runner runner  10M Dec 17 08:19 motion.mp4
 + echo 'record step exit=0'
 record step exit=0
 + tail -20 ci-artifacts/emulator.log
 INFO         |   androidboot.vbmeta.size=6656
 INFO         |   androidboot.veritymode=enforcing
-WARNING: cannnot unmap ptr 0x7d9aa1001000 as it is in the protected range from 0x7d99e1000000 to 0x7d9aa1200000
+WARNING: cannnot unmap ptr 0x732cc0a01000 as it is in the protected range from 0x732c00a00000 to 0x732cc0c00000
 INFO         | Monitoring duration of emulator setup.
 WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
 INFO         | Using security allow list from: /usr/local/lib/android/sdk/emulator/lib/emulator_access.json
-INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/2766/jwks/401b3024-4bd3-4bbd-a2b1-b04b046ed3a8/active.jwk
-INFO         | Scanning /run/user/1001/avd/running/2766/jwks/401b3024-4bd3-4bbd-a2b1-b04b046ed3a8 for jwk keys.
+INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/2763/jwks/15d6d337-3ee8-48b9-bcf5-210ae5eab424/active.jwk
+INFO         | Scanning /run/user/1001/avd/running/2763/jwks/15d6d337-3ee8-48b9-bcf5-210ae5eab424 for jwk keys.
 INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
-INFO         | Advertising in: /run/user/1001/avd/running/pid_2766.ini
+INFO         | Advertising in: /run/user/1001/avd/running/pid_2763.ini
 INFO         | Activated packet streamer for bluetooth emulation
 INFO         | Successfully initialized netsim WiFi
 INFO         | Setting display: 0 configuration to: 720x1280, dpi: 320x320 
@@ -267,5 +231,5 @@ INFO         | emulatorSetupEnvironment: Environment scene is not required
 USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
 WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
 WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
-INFO         | Boot completed in 30552 ms
+INFO         | Boot completed in 31827 ms
 INFO         | Increasing screen off timeout, logcat buffer size to 2M.
