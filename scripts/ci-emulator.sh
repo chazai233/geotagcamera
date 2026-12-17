@@ -57,6 +57,8 @@ if [ "$BOOTED" != "1" ]; then
 fi
 
 adb shell input keyevent 82 || true
+adb shell svc power stayon true || true
+adb shell settings put system screen_off_timeout 1800000 || true
 adb shell settings put global window_animation_scale 1.0 || true
 adb shell settings put global transition_animation_scale 1.0 || true
 adb shell settings put global animator_duration_scale 1.0 || true
