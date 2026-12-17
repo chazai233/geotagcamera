@@ -11,7 +11,7 @@
 + echo '== kvm =='
 == kvm ==
 + ls -l /dev/kvm
-crw-rw---- 1 root kvm 10, 232 Dec 17 08:12 /dev/kvm
+crw-rw---- 1 root kvm 10, 232 Dec 17 08:22 /dev/kvm
 + sudo chmod 666 /dev/kvm
 + echo '== accel check =='
 == accel check ==
@@ -43,17 +43,17 @@ hw.lcd.vsync=60
 hw.lcd.width=720
 + ls -l /home/runner/.android/avd
 total 8
-drwxr-xr-x 2 runner runner 4096 Dec 17 08:16 ci34.avd
--rw-r--r-- 1 runner runner  103 Dec 17 08:16 ci34.ini
+drwxr-xr-x 2 runner runner 4096 Dec 17 08:28 ci34.avd
+-rw-r--r-- 1 runner runner  103 Dec 17 08:28 ci34.ini
 + /usr/local/lib/android/sdk/emulator/emulator -list-avds
 ci34
 + ACCEL='-accel on'
 + '[' -e /dev/kvm ']'
 + echo 'accel flags: -accel on'
 accel flags: -accel on
-+ EMU_PID=2763
-+ echo 'emulator pid=2763'
-emulator pid=2763
++ EMU_PID=2941
++ echo 'emulator pid=2941'
+emulator pid=2941
 + adb start-server
 + nohup /usr/local/lib/android/sdk/emulator/emulator -avd ci34 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back emulated -memory 3072 -accel on
 * daemon not running; starting now at tcp:5037
@@ -70,7 +70,7 @@ emulator pid=2763
 + echo '  poll 1 boot=[]'
   poll 1 boot=[]
 + '[' '' = 1 ']'
-+ kill -0 2763
++ kill -0 2941
 + sleep 10
 + for i in $(seq 1 60)
 ++ adb shell getprop sys.boot_completed
@@ -79,7 +79,7 @@ emulator pid=2763
 + echo '  poll 2 boot=[]'
   poll 2 boot=[]
 + '[' '' = 1 ']'
-+ kill -0 2763
++ kill -0 2941
 + sleep 10
 + for i in $(seq 1 60)
 ++ adb shell getprop sys.boot_completed
@@ -115,7 +115,7 @@ APK=app/build/outputs/apk/foss/debug/app-foss-x86_64-debug.apk
 + adb wait-for-device
 + adb shell settings put global window_animation_scale 1.0
 + adb shell settings put global transition_animation_scale 1.0
-+ adb shell settings put global animator_duration_scale 1.0
++ adb shell settings put global animator_duration_scale 5.0
 + adb install -r -g app/build/outputs/apk/foss/debug/app-foss-x86_64-debug.apk
 Performing Streamed Install
 Success
@@ -123,8 +123,8 @@ Success
 + adb shell pm grant com.geotagcamera.geotagginglocationonphoto.cn android.permission.ACCESS_FINE_LOCATION
 + adb shell pm grant com.geotagcamera.geotagginglocationonphoto.cn android.permission.ACCESS_COARSE_LOCATION
 ++ adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER com.geotagcamera.geotagginglocationonphoto.cn
-++ tail -1
 ++ tr -d '\r'
+++ tail -1
 + LAUNCHER=com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity
 + echo LAUNCHER=com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity
 LAUNCHER=com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity
@@ -135,101 +135,98 @@ Starting: Intent { cmp=com.geotagcamera.geotagginglocationonphoto.cn/com.geotagc
 Status: ok
 LaunchState: COLD
 Activity: com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity
-TotalTime: 3259
-WaitTime: 3261
+TotalTime: 3491
+WaitTime: 3497
 Complete
 + sleep 6
 + echo '== focus =='
 == focus ==
-+ adb shell dumpsys window
 + grep -i 'mCurrentFocus\|mFocusedApp'
 + head -3
-  mCurrentFocus=Window{339a4ed u0 com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity}
-  mFocusedApp=ActivityRecord{4c0f81c u0 com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity t8}
++ adb shell dumpsys window
+  mCurrentFocus=Window{edb9a25 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+  mFocusedApp=ActivityRecord{67bc5bd u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+  mCurrentFocus=Window{29c2ae8 u0 Application Not Responding: com.google.android.apps.nexuslauncher}
 + adb exec-out screencap -p
 + sleep 1
 + adb shell screenrecord --bit-rate 8000000 --time-limit 150 /sdcard/motion.mp4
 + ACT_LAUNCHER=com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity
 + python3 scripts/ci-drive-ui.py ci-artifacts
 screen: 720x1280
-focus: mCurrentFocus=Window{339a4ed u0 com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity}
-tap [继续] -> 继续 @ 360,1228
-tap [继续] -> 继续 @ 360,1190
+focus: mCurrentFocus=Window{edb9a25 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} |   mCurrentFocus=Window{29c2ae8 u0 Application Not Responding: com.google.android.apps.nexuslauncher}
 settle: nothing to dismiss
-shot ci-artifacts/02-camera.png (44990 bytes)
-tap gear @ 652,192
-shot ci-artifacts/03-settings.png (61707 bytes)
-tap tab 相册 @ 452,1184
-tap tab 加水印 @ 268,1184
-tap tab 设置 @ 636,1184
-tap tab 相册 @ 452,1184
-tap tab 设置 @ 636,1184
-open [关于与法律信息] @ 249,829
-shot ci-artifacts/05-sub-0.png (243413 bytes)
-shot ci-artifacts/05-back-0.png (86085 bytes)
+shot ci-artifacts/02-camera.png (100435 bytes)
+tap gear (fallback)
+shot ci-artifacts/03-settings.png (100435 bytes)
+tap tab 相册 (fallback) @ 450,1212
+tap tab 加水印 (fallback) @ 270,1212
+tap tab 设置 (fallback) @ 630,1212
+tap tab 相册 (fallback) @ 450,1212
+tap tab 设置 (fallback) @ 630,1212
+entry 关于与法律信息 not found after scrolling
+shot ci-artifacts/04-missing-0.png (100488 bytes)
 entry 离线地图 not found after scrolling
-shot ci-artifacts/04-missing-1.png (84659 bytes)
-tap tab 拍照 @ 84,1184
-shot ci-artifacts/05-back-camera.png (75276 bytes)
-shot ci-artifacts/06-coldstart-main.png (59788 bytes)
-focus: mCurrentFocus=Window{1b41098 u0 com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity}
+shot ci-artifacts/04-missing-1.png (100113 bytes)
+tap tab 拍照 (fallback) @ 90,1212
+shot ci-artifacts/05-back-camera.png (100113 bytes)
+shot ci-artifacts/06-coldstart-main.png (100113 bytes)
+focus: mCurrentFocus=Window{edb9a25 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} |   mCurrentFocus=Window{29c2ae8 u0 Application Not Responding: com.google.android.apps.nexuslauncher}
 + sleep 1
 + adb shell pkill -INT screenrecord
-+ true
 + sleep 3
 + adb pull /sdcard/motion.mp4 ci-artifacts/motion.mp4
-/sdcard/motion.mp4: 1 file pulled, 0 skipped. 94.0 MB/s (10412335 bytes in 0.106s)
+/sdcard/motion.mp4: 1 file pulled, 0 skipped. 201.4 MB/s (820243 bytes in 0.004s)
 + echo '== crash check =='
 == crash check ==
 + adb logcat -d -b crash
 + tail -40
 + ls -lh ci-artifacts
-total 17M
--rw-r--r-- 1 runner runner  626 Dec 17 08:12 00-env.log
--rw-r--r-- 1 runner runner 111K Dec 17 08:17 01-launched.png
--rw-r--r-- 1 runner runner 1.2K Dec 17 08:12 01-sdk.log
--rw-r--r-- 1 runner runner  70K Dec 17 08:12 02-after-onboarding.png
--rw-r--r-- 1 runner runner  44K Dec 17 08:17 02-camera.png
--rw-r--r-- 1 runner runner  424 Dec 17 08:12 02-patch.log
--rw-r--r-- 1 runner runner 4.9K Dec 17 08:15 03-build.log
--rw-r--r-- 1 runner runner 1.3M Dec 17 08:12 03-missing-加水印.png
--rw-r--r-- 1 runner runner 1.3M Dec 17 08:12 03-missing-拍照.png
--rw-r--r-- 1 runner runner 1.3M Dec 17 08:12 03-missing-相册.png
--rw-r--r-- 1 runner runner 1.3M Dec 17 08:12 03-missing-设置.png
--rw-r--r-- 1 runner runner  61K Dec 17 08:17 03-settings.png
--rw-r--r-- 1 runner runner  92K Dec 17 08:12 04-missing-0.png
--rw-r--r-- 1 runner runner  83K Dec 17 08:19 04-missing-1.png
--rw-r--r-- 1 runner runner 4.1K Dec 17 08:19 04-record.log
--rw-r--r-- 1 runner runner  85K Dec 17 08:18 05-back-0.png
--rw-r--r-- 1 runner runner 202K Dec 17 08:12 05-back-1.png
--rw-r--r-- 1 runner runner  74K Dec 17 08:19 05-back-camera.png
--rw-r--r-- 1 runner runner 238K Dec 17 08:18 05-sub-0.png
--rw-r--r-- 1 runner runner 124K Dec 17 08:12 05-sub-1.png
--rw-r--r-- 1 runner runner  16K Dec 17 08:16 05-sysimage.log
--rw-r--r-- 1 runner runner  59K Dec 17 08:19 06-coldstart-main.png
--rw-r--r-- 1 runner runner 8.4K Dec 17 08:19 06-emulator-step.log
--rw-r--r-- 1 runner runner  14K Dec 17 08:16 emulator.log
--rw-r--r-- 1 runner runner  10M Dec 17 08:19 motion.mp4
+total 7.3M
+-rw-r--r-- 1 runner runner  626 Dec 17 08:24 00-env.log
+-rw-r--r-- 1 runner runner  99K Dec 17 08:29 01-launched.png
+-rw-r--r-- 1 runner runner 1.2K Dec 17 08:24 01-sdk.log
+-rw-r--r-- 1 runner runner  70K Dec 17 08:24 02-after-onboarding.png
+-rw-r--r-- 1 runner runner  99K Dec 17 08:29 02-camera.png
+-rw-r--r-- 1 runner runner  424 Dec 17 08:24 02-patch.log
+-rw-r--r-- 1 runner runner 4.9K Dec 17 08:27 03-build.log
+-rw-r--r-- 1 runner runner 1.3M Dec 17 08:24 03-missing-加水印.png
+-rw-r--r-- 1 runner runner 1.3M Dec 17 08:24 03-missing-拍照.png
+-rw-r--r-- 1 runner runner 1.3M Dec 17 08:24 03-missing-相册.png
+-rw-r--r-- 1 runner runner 1.3M Dec 17 08:24 03-missing-设置.png
+-rw-r--r-- 1 runner runner  99K Dec 17 08:29 03-settings.png
+-rw-r--r-- 1 runner runner  99K Dec 17 08:30 04-missing-0.png
+-rw-r--r-- 1 runner runner  98K Dec 17 08:31 04-missing-1.png
+-rw-r--r-- 1 runner runner 4.3K Dec 17 08:31 04-record.log
+-rw-r--r-- 1 runner runner  85K Dec 17 08:24 05-back-0.png
+-rw-r--r-- 1 runner runner 202K Dec 17 08:24 05-back-1.png
+-rw-r--r-- 1 runner runner  98K Dec 17 08:31 05-back-camera.png
+-rw-r--r-- 1 runner runner 238K Dec 17 08:24 05-sub-0.png
+-rw-r--r-- 1 runner runner 124K Dec 17 08:24 05-sub-1.png
+-rw-r--r-- 1 runner runner  16K Dec 17 08:28 05-sysimage.log
+-rw-r--r-- 1 runner runner  98K Dec 17 08:31 06-coldstart-main.png
+-rw-r--r-- 1 runner runner 8.6K Dec 17 08:31 06-emulator-step.log
+-rw-r--r-- 1 runner runner  14K Dec 17 08:28 emulator.log
+-rw-r--r-- 1 runner runner 802K Dec 17 08:31 motion.mp4
 + echo 'record step exit=0'
 record step exit=0
 + tail -20 ci-artifacts/emulator.log
 INFO         |   androidboot.vbmeta.size=6656
 INFO         |   androidboot.veritymode=enforcing
-WARNING: cannnot unmap ptr 0x732cc0a01000 as it is in the protected range from 0x732c00a00000 to 0x732cc0c00000
+WARNING: cannnot unmap ptr 0x717ace401000 as it is in the protected range from 0x717a0e400000 to 0x717ace600000
 INFO         | Monitoring duration of emulator setup.
 WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
 INFO         | Using security allow list from: /usr/local/lib/android/sdk/emulator/lib/emulator_access.json
-INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/2763/jwks/15d6d337-3ee8-48b9-bcf5-210ae5eab424/active.jwk
-INFO         | Scanning /run/user/1001/avd/running/2763/jwks/15d6d337-3ee8-48b9-bcf5-210ae5eab424 for jwk keys.
+INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/2941/jwks/84db9997-1670-451c-b895-b7074da36c53/active.jwk
+INFO         | Scanning /run/user/1001/avd/running/2941/jwks/84db9997-1670-451c-b895-b7074da36c53 for jwk keys.
 INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
-INFO         | Advertising in: /run/user/1001/avd/running/pid_2763.ini
-INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Advertising in: /run/user/1001/avd/running/pid_2941.ini
 INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
 INFO         | Setting display: 0 configuration to: 720x1280, dpi: 320x320 
 INFO         | setDisplayActiveConfig: id:0, 720x1280
 INFO         | emulatorSetupEnvironment: Environment scene is not required
 USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
 WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
 WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
-INFO         | Boot completed in 31827 ms
+INFO         | Boot completed in 32335 ms
 INFO         | Increasing screen off timeout, logcat buffer size to 2M.

@@ -33,11 +33,11 @@ Daemon will be stopped at the end of the build
 > Task :app:processFossDebugMainManifest
 > Task :app:processFossDebugManifest
 > Task :app:javaPreCompileFossDebug
-> Task :app:processFossDebugManifestForPackage
 > Task :app:mergeFossDebugShaders
 > Task :app:compileFossDebugShaders NO-SOURCE
 > Task :app:generateFossDebugAssets UP-TO-DATE
 > Task :app:mergeFossDebugAssets
+> Task :app:processFossDebugManifestForPackage
 > Task :app:compressFossDebugAssets
 > Task :app:desugarFossDebugFileDependencies
 > Task :app:mergeFossDebugJniLibFolders
@@ -74,5 +74,5 @@ w: file:///home/runner/work/geotagcamera/geotagcamera/app/src/main/java/com/geot
 > Task :app:createFossDebugApkListingFileRedirect
 > Task :app:assembleFossDebug
 
-BUILD SUCCESSFUL in 3m 18s
+BUILD SUCCESSFUL in 3m 11s
 41 actionable tasks: 41 executed
