@@ -29,9 +29,9 @@ Daemon will be stopped at the end of the build
 > Task :app:createFossDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksFossDebug
 > Task :app:parseFossDebugLocalResources
+> Task :app:mergeFossDebugResources
 > Task :app:processFossDebugMainManifest
 > Task :app:processFossDebugManifest
-> Task :app:mergeFossDebugResources
 > Task :app:javaPreCompileFossDebug
 > Task :app:mergeFossDebugShaders
 > Task :app:compileFossDebugShaders NO-SOURCE
@@ -54,7 +54,6 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:writeFossDebugSigningConfigVersions
 > Task :app:processFossDebugResources
 > Task :app:kspFossDebugKotlin
-
 > Task :app:compileFossDebugKotlin
 w: file:///home/runner/work/geotagcamera/geotagcamera/app/src/main/java/com/geotagcamera/geotagginglocationonphoto/export/PhotoExport.kt:95:77 Redundant call of conversion method.
 w: file:///home/runner/work/geotagcamera/geotagcamera/app/src/main/java/com/geotagcamera/geotagginglocationonphoto/location/map/MapEngine.kt:61:14 'fun withStyle(uri: String?): MapSnapshotter.Options' is deprecated. use {@link  #withStyleBuilder(Style.Builder)} instead.
@@ -75,5 +74,5 @@ w: file:///home/runner/work/geotagcamera/geotagcamera/app/src/main/java/com/geot
 > Task :app:createFossDebugApkListingFileRedirect
 > Task :app:assembleFossDebug
 
-BUILD SUCCESSFUL in 2m 45s
+BUILD SUCCESSFUL in 4m 16s
 41 actionable tasks: 41 executed
