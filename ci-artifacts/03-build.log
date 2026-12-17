@@ -21,17 +21,18 @@ Daemon will be stopped at the end of the build
 > Task :app:generateFossDebugBuildConfig
 > Task :app:checkFossDebugAarMetadata
 > Task :app:processFossDebugNavigationResources
-> Task :app:generateFossDebugResValues
 > Task :app:compileFossDebugNavigationResources
+> Task :app:generateFossDebugResValues
 > Task :app:mapFossDebugSourceSetPaths
 > Task :app:generateFossDebugResources
 > Task :app:packageFossDebugResources
+> Task :app:mergeFossDebugResources
 > Task :app:createFossDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksFossDebug
 > Task :app:parseFossDebugLocalResources
-> Task :app:mergeFossDebugResources
 > Task :app:processFossDebugMainManifest
 > Task :app:processFossDebugManifest
+> Task :app:processFossDebugManifestForPackage
 > Task :app:javaPreCompileFossDebug
 > Task :app:mergeFossDebugShaders
 > Task :app:compileFossDebugShaders NO-SOURCE
@@ -41,8 +42,8 @@ Daemon will be stopped at the end of the build
 > Task :app:desugarFossDebugFileDependencies
 > Task :app:mergeFossDebugJniLibFolders
 > Task :app:checkFossDebugDuplicateClasses
+> Task :app:processFossDebugResources
 > Task :app:mergeFossDebugNativeLibs
-> Task :app:processFossDebugManifestForPackage
 > Task :app:mergeExtDexFossDebug
 > Task :app:mergeLibDexFossDebug
 
@@ -52,7 +53,6 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:validateSigningFossDebug
 > Task :app:writeFossDebugAppMetadata
 > Task :app:writeFossDebugSigningConfigVersions
-> Task :app:processFossDebugResources
 > Task :app:kspFossDebugKotlin
 > Task :app:compileFossDebugKotlin
 w: file:///home/runner/work/geotagcamera/geotagcamera/app/src/main/java/com/geotagcamera/geotagginglocationonphoto/export/PhotoExport.kt:95:77 Redundant call of conversion method.
@@ -74,5 +74,5 @@ w: file:///home/runner/work/geotagcamera/geotagcamera/app/src/main/java/com/geot
 > Task :app:createFossDebugApkListingFileRedirect
 > Task :app:assembleFossDebug
 
-BUILD SUCCESSFUL in 4m 16s
+BUILD SUCCESSFUL in 3m 16s
 41 actionable tasks: 41 executed
