@@ -6,23 +6,26 @@ SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
 OUT=ci-artifacts
 mkdir -p "$OUT"
 export PATH="$SDK/platform-tools:$SDK/emulator:$SDK/cmdline-tools/latest/bin:$PATH"
+export ANDROID_USER_HOME="$HOME/.android"
+export ANDROID_AVD_HOME="$HOME/.android/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 
 echo "== kvm =="
 ls -l /dev/kvm || echo "no /dev/kvm"
 sudo chmod 666 /dev/kvm 2>/dev/null || true
 
-echo "== install packages =="
-(yes | sdkmanager --install "platform-tools" "emulator" "system-images;android-34;google_apis;x86_64") > "$OUT/05-sysimage.log" 2>&1
-tail -3 "$OUT/05-sysimage.log"
-command -v adb || echo "MISSING adb"
-command -v emulator || echo "MISSING emulator"
-ls "$SDK/emulator/emulator" "$SDK/platform-tools/adb" 2>&1
-
 echo "== accel check =="
 "$SDK/emulator/emulator" -accel-check || true
 
+echo "== install packages =="
+(yes | sdkmanager --install "platform-tools" "emulator" "system-images;android-34;google_apis;x86_64") > "$OUT/05-sysimage.log" 2>&1
+command -v adb || echo "MISSING adb"
+command -v emulator || echo "MISSING emulator"
+
 echo "== create avd =="
 (echo no | avdmanager create avd -n ci34 -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force) 2>&1 | tail -3
+ls -l "$ANDROID_AVD_HOME" || true
+"$SDK/emulator/emulator" -list-avds || true
 
 ACCEL="-accel on"
 [ -e /dev/kvm ] || ACCEL="-accel off"
@@ -35,7 +38,7 @@ EMU_PID=$!
 echo "emulator pid=$EMU_PID"
 
 adb start-server
-timeout 300 adb wait-for-device || { echo "adb wait-for-device timed out"; tail -40 "$OUT/emulator.log"; exit 1; }
+timeout 300 adb wait-for-device || { echo "adb wait-for-device timed out"; tail -60 "$OUT/emulator.log"; exit 1; }
 
 echo "== waiting for boot =="
 BOOTED=0
@@ -61,4 +64,4 @@ adb devices
 
 bash scripts/ci-motion-capture.sh 2>&1 | tee "$OUT/04-record.log"
 echo "record step exit=$?"
-tail -40 "$OUT/emulator.log" || true
+tail -20 "$OUT/emulator.log" || true
