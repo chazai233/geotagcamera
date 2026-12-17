@@ -22,8 +22,11 @@ echo "== install packages =="
 command -v adb || echo "MISSING adb"
 command -v emulator || echo "MISSING emulator"
 
-echo "== create avd =="
+echo "== create avd (720x1280 to raise the software-rendered frame rate) =="
 (echo no | avdmanager create avd -n ci34 -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force) 2>&1 | tail -3
+CFG="$ANDROID_AVD_HOME/ci34.avd/config.ini"
+sed -i -E 's/^hw.lcd.width=.*/hw.lcd.width=720/; s/^hw.lcd.height=.*/hw.lcd.height=1280/; s/^hw.lcd.density=.*/hw.lcd.density=320/' "$CFG"
+grep -E "hw.lcd" "$CFG" || true
 ls -l "$ANDROID_AVD_HOME" || true
 "$SDK/emulator/emulator" -list-avds || true
 

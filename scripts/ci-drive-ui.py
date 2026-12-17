@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Drive the app through its transitions on a headless emulator, saving screenshots.
 
-Text-driven (uiautomator dump) for in-page targets; fixed bottom-nav coordinates
-for the 4 tabs so a tab never gets confused with a page title of the same name.
+Resolution-agnostic: bottom-nav tabs and the camera gear are located by their
+semantic labels inside the top/bottom bands of the uiautomator dump, so the same
+script works on 1080x2400 and on the 720x1280 recording profile.
 """
 import os
+import re
 import subprocess
 import sys
 import time
@@ -15,12 +17,20 @@ LAUNCHER = os.environ.get("ACT_LAUNCHER", PKG + "/.MainActivity")
 OUT = sys.argv[1] if len(sys.argv) > 1 else "ci-artifacts"
 os.makedirs(OUT, exist_ok=True)
 
-TABS = {"拍照": 135, "加水印": 405, "相册": 675, "设置": 945}
-TAB_Y = 2274
-
 
 def sh(cmd, timeout=120):
     return subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout)
+
+
+def screen_size():
+    m = re.search(r"(\d+)x(\d+)", sh("adb shell wm size").stdout)
+    if not m:
+        return 1080, 2400
+    return int(m.group(1)), int(m.group(2))
+
+
+W, H = screen_size()
+print(f"screen: {W}x{H}", flush=True)
 
 
 def dump():
@@ -49,10 +59,10 @@ def nodes(xml_text):
     return out
 
 
-def find_label(xml_text, wanted):
+def find_label(xml_text, wanted, y_min=0, y_max=10 ** 9):
     for w in wanted:
         for n in nodes(xml_text):
-            if w in n["label"]:
+            if w in n["label"] and y_min <= n["y"] <= y_max:
                 return n
     return None
 
@@ -66,9 +76,23 @@ def tap_label(xml_text, wanted):
     return True
 
 
+TABS = ["拍照", "加水印", "相册", "设置"]
+
+
 def tap_tab(name):
-    sh(f"adb shell input tap {TABS[name]} {TAB_Y}")
-    print(f"tap tab {name} @ {TABS[name]},{TAB_Y}", flush=True)
+    """Tap a bottom-bar tab: same label inside the bottom band, exact match."""
+    xml = dump()
+    cands = [n for n in nodes(xml) if n["label"] == name and n["y"] > H * 0.9]
+    if cands:
+        n = cands[0]
+        sh(f"adb shell input tap {n['x']} {n['y']}")
+        print(f"tap tab {name} @ {n['x']},{n['y']}", flush=True)
+        return True
+    idx = TABS.index(name)
+    x = int(W * (idx + 0.5) / 4)
+    sh(f"adb shell input tap {x} {int(H * 0.947)}")
+    print(f"tap tab {name} (fallback) @ {x},{int(H * 0.947)}", flush=True)
+    return False
 
 
 def shot(name):
@@ -99,13 +123,13 @@ def back():
     sh("adb shell input keyevent 4")
 
 
-def scroll_to(wanted, max_swipes=8):
-    """Scroll the current page down until one of the labels shows up."""
+def scroll_to(wanted, max_swipes=10):
+    """Scroll the current page down until one of the labels shows up above the bottom bar."""
     for i in range(max_swipes):
-        n = find_label(dump(), wanted)
+        n = find_label(dump(), wanted, y_max=int(H * 0.88))
         if n:
             return n
-        sh("adb shell input swipe 540 1900 540 700 300")
+        sh(f"adb shell input swipe {W // 2} {int(H * 0.78)} {W // 2} {int(H * 0.30)} 300")
         time.sleep(0.8)
     return None
 
@@ -117,9 +141,14 @@ def main():
     time.sleep(1.0)
     shot("02-camera")
 
-    # 相机页不显示底栏：从右上角齿轮进入「设置」，之后底栏才出现。
-    sh("adb shell input tap 1008 220")
-    print("tap gear (settings) @ 1008,220", flush=True)
+    # 相机页不显示底栏：右上角齿轮（content-desc = 设置，位于屏幕顶部）进入设置页。
+    n = find_label(dump(), ["设置"], y_max=int(H * 0.25))
+    if n:
+        sh(f"adb shell input tap {n['x']} {n['y']}")
+        print(f"tap gear @ {n['x']},{n['y']}", flush=True)
+    else:
+        sh(f"adb shell input tap {int(W * 0.933)} {int(H * 0.092)}")
+        print("tap gear (fallback)", flush=True)
     time.sleep(2.2)
     shot("03-settings")
 
@@ -143,7 +172,7 @@ def main():
         time.sleep(2.2)
         shot(f"05-back-{i}")
 
-    # 回到相机页（底栏在这里存在，可以直接点）。
+    # 回到相机页。
     tap_tab("拍照")
     time.sleep(2.0)
     shot("05-back-camera")
