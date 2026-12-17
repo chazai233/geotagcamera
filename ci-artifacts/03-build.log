@@ -37,22 +37,22 @@ Daemon will be stopped at the end of the build
 > Task :app:compileFossDebugShaders NO-SOURCE
 > Task :app:generateFossDebugAssets UP-TO-DATE
 > Task :app:mergeFossDebugAssets
-> Task :app:processFossDebugManifestForPackage
 > Task :app:compressFossDebugAssets
 > Task :app:desugarFossDebugFileDependencies
 > Task :app:mergeFossDebugJniLibFolders
+> Task :app:processFossDebugManifestForPackage
 > Task :app:checkFossDebugDuplicateClasses
 > Task :app:processFossDebugResources
-> Task :app:mergeFossDebugNativeLibs
 > Task :app:mergeExtDexFossDebug
 > Task :app:mergeLibDexFossDebug
+> Task :app:mergeFossDebugNativeLibs
+> Task :app:validateSigningFossDebug
+> Task :app:writeFossDebugAppMetadata
+> Task :app:writeFossDebugSigningConfigVersions
 
 > Task :app:stripFossDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so, libimage_processing_util_jni.so, libmaplibre.so, libsurface_util_jni.so. Run with --info option to learn more.
 
-> Task :app:validateSigningFossDebug
-> Task :app:writeFossDebugAppMetadata
-> Task :app:writeFossDebugSigningConfigVersions
 > Task :app:kspFossDebugKotlin
 > Task :app:compileFossDebugKotlin
 w: file:///home/runner/work/geotagcamera/geotagcamera/app/src/main/java/com/geotagcamera/geotagginglocationonphoto/export/PhotoExport.kt:95:77 Redundant call of conversion method.
@@ -74,5 +74,5 @@ w: file:///home/runner/work/geotagcamera/geotagcamera/app/src/main/java/com/geot
 > Task :app:createFossDebugApkListingFileRedirect
 > Task :app:assembleFossDebug
 
-BUILD SUCCESSFUL in 3m 11s
+BUILD SUCCESSFUL in 4m 22s
 41 actionable tasks: 41 executed
