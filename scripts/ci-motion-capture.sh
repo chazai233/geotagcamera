@@ -11,7 +11,9 @@ echo "APK=$APK"
 adb wait-for-device
 adb shell settings put global window_animation_scale 1.0
 adb shell settings put global transition_animation_scale 1.0
-adb shell settings put global animator_duration_scale 1.0
+# 5x slow-motion for the recording: Compose reads animator_duration_scale, so the
+# 220ms crossfade becomes 1.1s and survives the software renderer's frame rate.
+adb shell settings put global animator_duration_scale 5.0
 
 adb install -r -g "$APK" || true
 adb shell pm grant $PKG android.permission.CAMERA || true
