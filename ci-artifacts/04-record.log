@@ -6,78 +6,83 @@
 + echo APK=app/build/outputs/apk/foss/debug/app-foss-x86_64-debug.apk
 APK=app/build/outputs/apk/foss/debug/app-foss-x86_64-debug.apk
 + adb wait-for-device
-scripts/ci-motion-capture.sh: line 11: adb: command not found
 + adb shell settings put global window_animation_scale 1.0
-scripts/ci-motion-capture.sh: line 12: adb: command not found
 + adb shell settings put global transition_animation_scale 1.0
-scripts/ci-motion-capture.sh: line 13: adb: command not found
 + adb shell settings put global animator_duration_scale 1.0
-scripts/ci-motion-capture.sh: line 14: adb: command not found
 + adb install -r -g app/build/outputs/apk/foss/debug/app-foss-x86_64-debug.apk
-scripts/ci-motion-capture.sh: line 16: adb: command not found
-+ true
+Performing Streamed Install
+Success
 + adb shell pm grant com.geotagcamera.geotagginglocationonphoto.cn android.permission.CAMERA
-scripts/ci-motion-capture.sh: line 17: adb: command not found
-+ true
 + adb shell pm grant com.geotagcamera.geotagginglocationonphoto.cn android.permission.ACCESS_FINE_LOCATION
-scripts/ci-motion-capture.sh: line 18: adb: command not found
-+ true
 + adb shell pm grant com.geotagcamera.geotagginglocationonphoto.cn android.permission.ACCESS_COARSE_LOCATION
-scripts/ci-motion-capture.sh: line 19: adb: command not found
-+ true
 + adb shell pm grant com.geotagcamera.geotagginglocationonphoto.cn android.permission.READ_MEDIA_IMAGES
-scripts/ci-motion-capture.sh: line 20: adb: command not found
+
+Exception occurred while executing 'grant':
+java.lang.SecurityException: Package com.geotagcamera.geotagginglocationonphoto.cn has not requested permission android.permission.READ_MEDIA_IMAGES
+	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1423)
+	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermission(PermissionManagerServiceImpl.java:1337)
+	at com.android.server.pm.permission.PermissionManagerService.grantRuntimePermission(PermissionManagerService.java:551)
+	at android.permission.PermissionManager.grantRuntimePermission(PermissionManager.java:609)
+	at com.android.server.pm.PackageManagerShellCommand.runGrantRevokePermission(PackageManagerShellCommand.java:2672)
+	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:291)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onShellCommand(PackageManagerService.java:6350)
+	at android.os.Binder.shellCommand(Binder.java:1068)
+	at android.os.Binder.onTransact(Binder.java:888)
+	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4352)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onTransact(PackageManagerService.java:6334)
+	at android.os.Binder.execTransactInternal(Binder.java:1344)
+	at android.os.Binder.execTransact(Binder.java:1275)
 + true
 + adb shell am start -W -n com.geotagcamera.geotagginglocationonphoto.cn/.MainActivity
-scripts/ci-motion-capture.sh: line 22: adb: command not found
-+ true
+Starting: Intent { cmp=com.geotagcamera.geotagginglocationonphoto.cn/.MainActivity }
+Error type 3
+Error: Activity class {com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.cn.MainActivity} does not exist.
 + sleep 5
 + sleep 1
 + adb shell screenrecord --bit-rate 8000000 --time-limit 150 /sdcard/motion.mp4
-scripts/ci-motion-capture.sh: line 25: adb: command not found
 + python3 scripts/ci-drive-ui.py ci-artifacts
 settle: nothing to dismiss
-shot ci-artifacts/02-after-onboarding.png (0 bytes)
+shot ci-artifacts/02-after-onboarding.png (1303864 bytes)
 tab 相册 not found
-shot ci-artifacts/03-missing-相册.png (0 bytes)
+shot ci-artifacts/03-missing-相册.png (1305161 bytes)
 tab 加水印 not found
-shot ci-artifacts/03-missing-加水印.png (0 bytes)
+shot ci-artifacts/03-missing-加水印.png (1305161 bytes)
 tab 设置 not found
-shot ci-artifacts/03-missing-设置.png (0 bytes)
+shot ci-artifacts/03-missing-设置.png (1305161 bytes)
 tab 拍照 not found
-shot ci-artifacts/03-missing-拍照.png (0 bytes)
+shot ci-artifacts/03-missing-拍照.png (1305161 bytes)
 tab 相册 not found
-shot ci-artifacts/03-missing-相册.png (0 bytes)
+shot ci-artifacts/03-missing-相册.png (1305161 bytes)
 tab 设置 not found
-shot ci-artifacts/03-missing-设置.png (0 bytes)
+shot ci-artifacts/03-missing-设置.png (1305324 bytes)
 entry 关于与法律信息 not found
-shot ci-artifacts/04-missing-0.png (0 bytes)
+shot ci-artifacts/04-missing-0.png (1305324 bytes)
 entry 离线地图 not found
-shot ci-artifacts/04-missing-1.png (0 bytes)
-shot ci-artifacts/06-coldstart-main.png (0 bytes)
+shot ci-artifacts/04-missing-1.png (1305324 bytes)
+shot ci-artifacts/06-coldstart-main.png (1305324 bytes)
 + sleep 1
 + adb shell pkill -INT screenrecord
-scripts/ci-motion-capture.sh: line 31: adb: command not found
-+ true
 + sleep 3
 + adb pull /sdcard/motion.mp4 ci-artifacts/motion.mp4
-scripts/ci-motion-capture.sh: line 33: adb: command not found
-+ true
+/sdcard/motion.mp4: 1 file pulled, 0 skipped. 108.5 MB/s (4650141 bytes in 0.041s)
 + ls -lh ci-artifacts
-total 64K
--rw-r--r-- 1 runner runner  626 Dec 17 04:47 00-env.log
--rw-r--r-- 1 runner runner 1.2K Dec 17 04:47 01-sdk.log
--rw-r--r-- 1 runner runner    0 Dec 17 05:12 02-after-onboarding.png
--rw-r--r-- 1 runner runner  424 Dec 17 04:47 02-patch.log
--rw-r--r-- 1 runner runner 4.9K Dec 17 04:51 03-build.log
--rw-r--r-- 1 runner runner    0 Dec 17 05:13 03-missing-加水印.png
--rw-r--r-- 1 runner runner    0 Dec 17 05:13 03-missing-拍照.png
--rw-r--r-- 1 runner runner    0 Dec 17 05:13 03-missing-相册.png
--rw-r--r-- 1 runner runner    0 Dec 17 05:13 03-missing-设置.png
--rw-r--r-- 1 runner runner    0 Dec 17 05:13 04-missing-0.png
--rw-r--r-- 1 runner runner    0 Dec 17 05:13 04-missing-1.png
--rw-r--r-- 1 runner runner 3.0K Dec 17 05:13 04-record.log
--rw-r--r-- 1 runner runner  16K Dec 17 04:52 05-sysimage.log
--rw-r--r-- 1 runner runner    0 Dec 17 05:13 06-coldstart-main.png
--rw-r--r-- 1 runner runner  19K Dec 17 05:13 06-emulator-step.log
--rw-r--r-- 1 runner runner  404 Dec 17 04:52 emulator.log
+total 15M
+-rw-r--r-- 1 runner runner  626 Dec 17 05:29 00-env.log
+-rw-r--r-- 1 runner runner 1.2K Dec 17 05:29 01-sdk.log
+-rw-r--r-- 1 runner runner 1.3M Dec 17 05:35 02-after-onboarding.png
+-rw-r--r-- 1 runner runner  424 Dec 17 05:29 02-patch.log
+-rw-r--r-- 1 runner runner 4.9K Dec 17 05:33 03-build.log
+-rw-r--r-- 1 runner runner 1.3M Dec 17 05:35 03-missing-加水印.png
+-rw-r--r-- 1 runner runner 1.3M Dec 17 05:35 03-missing-拍照.png
+-rw-r--r-- 1 runner runner 1.3M Dec 17 05:35 03-missing-相册.png
+-rw-r--r-- 1 runner runner 1.3M Dec 17 05:35 03-missing-设置.png
+-rw-r--r-- 1 runner runner 1.3M Dec 17 05:35 04-missing-0.png
+-rw-r--r-- 1 runner runner 1.3M Dec 17 05:35 04-missing-1.png
+-rw-r--r-- 1 runner runner 4.1K Dec 17 05:36 04-record.log
+-rw-r--r-- 1 runner runner  16K Dec 17 05:34 05-sysimage.log
+-rw-r--r-- 1 runner runner 1.3M Dec 17 05:36 06-coldstart-main.png
+-rw-r--r-- 1 runner runner 7.9K Dec 17 05:36 06-emulator-step.log
+-rw-r--r-- 1 runner runner  14K Dec 17 05:34 emulator.log
+-rw-r--r-- 1 runner runner 4.5M Dec 17 05:36 motion.mp4
