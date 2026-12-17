@@ -13,7 +13,7 @@ permissions:
 jobs:
   record:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -27,17 +27,10 @@ jobs:
           mkdir -p ci-artifacts
           {
             echo "== java =="; java -version 2>&1
-            echo "== sdk root =="; echo "$ANDROID_HOME"; ls "$ANDROID_HOME" 2>&1
-            echo "== platforms =="; ls "$ANDROID_HOME/platforms" 2>&1
-            echo "== build-tools =="; ls "$ANDROID_HOME/build-tools" 2>&1
+            echo "== sdk root =~"; echo "$ANDROID_HOME"; ls "$ANDROID_HOME" 2>&1
+            echo "== kvm =="; ls -l /dev/kvm 2>&1
             echo "== gradle props =="; cat gradle.properties 2>&1
           } > ci-artifacts/00-env.log 2>&1
-
-      - name: Ensure SDK 36
-        continue-on-error: true
-        run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > ci-artifacts/01-sdk.log 2>&1
-          tail -5 ci-artifacts/01-sdk.log
 
       - name: Fetch and apply transition patch
         run: |
@@ -48,19 +41,12 @@ jobs:
         run: |
           chmod +x gradlew
           set -o pipefail
-          ./gradlew --no-daemon --stacktrace :app:assembleFossDebug 2>&1 | tee ci-artifacts/03-build.log | tail -40
+          ./gradlew --no-daemon --stacktrace :app:assembleFossDebug 2>&1 | tee ci-artifacts/03-build.log | tail -20
 
-      - name: Record transitions on emulator
-        id: record
+      - name: Boot emulator and record
         continue-on-error: true
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -noaudio
-          script: bash scripts/ci-motion-capture.sh 2>&1 | tee ci-artifacts/04-record.log
+        timeout-minutes: 35
+        run: bash scripts/ci-emulator.sh 2>&1 | tee ci-artifacts/06-emulator-step.log
 
       - name: Commit diagnostics and recording
         if: always()
