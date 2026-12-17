@@ -15,74 +15,81 @@ Success
 + adb shell pm grant com.geotagcamera.geotagginglocationonphoto.cn android.permission.CAMERA
 + adb shell pm grant com.geotagcamera.geotagginglocationonphoto.cn android.permission.ACCESS_FINE_LOCATION
 + adb shell pm grant com.geotagcamera.geotagginglocationonphoto.cn android.permission.ACCESS_COARSE_LOCATION
-+ adb shell pm grant com.geotagcamera.geotagginglocationonphoto.cn android.permission.READ_MEDIA_IMAGES
-
-Exception occurred while executing 'grant':
-java.lang.SecurityException: Package com.geotagcamera.geotagginglocationonphoto.cn has not requested permission android.permission.READ_MEDIA_IMAGES
-	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1423)
-	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermission(PermissionManagerServiceImpl.java:1337)
-	at com.android.server.pm.permission.PermissionManagerService.grantRuntimePermission(PermissionManagerService.java:551)
-	at android.permission.PermissionManager.grantRuntimePermission(PermissionManager.java:609)
-	at com.android.server.pm.PackageManagerShellCommand.runGrantRevokePermission(PackageManagerShellCommand.java:2672)
-	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:291)
-	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
-	at android.os.ShellCommand.exec(ShellCommand.java:38)
-	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onShellCommand(PackageManagerService.java:6350)
-	at android.os.Binder.shellCommand(Binder.java:1068)
-	at android.os.Binder.onTransact(Binder.java:888)
-	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4352)
-	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onTransact(PackageManagerService.java:6334)
-	at android.os.Binder.execTransactInternal(Binder.java:1344)
-	at android.os.Binder.execTransact(Binder.java:1275)
-+ true
-+ adb shell am start -W -n com.geotagcamera.geotagginglocationonphoto.cn/.MainActivity
-Starting: Intent { cmp=com.geotagcamera.geotagginglocationonphoto.cn/.MainActivity }
-Error type 3
-Error: Activity class {com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.cn.MainActivity} does not exist.
-+ sleep 5
+++ adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER com.geotagcamera.geotagginglocationonphoto.cn
+++ tr -d '\r'
+++ tail -1
++ LAUNCHER=com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity
++ echo LAUNCHER=com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity
+LAUNCHER=com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity
++ export ACT_LAUNCHER=com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity
++ ACT_LAUNCHER=com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity
++ adb shell am start -W -n com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity
+Starting: Intent { cmp=com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity
+TotalTime: 4999
+WaitTime: 5020
+Complete
++ sleep 6
++ echo '== focus =='
+== focus ==
++ head -3
++ adb shell dumpsys window
++ grep -i 'mCurrentFocus\|mFocusedApp'
+  mCurrentFocus=Window{e557c4a u0 com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity}
+  mFocusedApp=ActivityRecord{c056dbe u0 com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity t8}
++ adb exec-out screencap -p
 + sleep 1
 + adb shell screenrecord --bit-rate 8000000 --time-limit 150 /sdcard/motion.mp4
++ ACT_LAUNCHER=com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity
 + python3 scripts/ci-drive-ui.py ci-artifacts
+focus: mCurrentFocus=Window{e557c4a u0 com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity}
+tap [继续] -> 继续 @ 540,1481
+tap [继续] -> 继续 @ 540,1464
 settle: nothing to dismiss
-shot ci-artifacts/02-after-onboarding.png (1303864 bytes)
-tab 相册 not found
-shot ci-artifacts/03-missing-相册.png (1305161 bytes)
-tab 加水印 not found
-shot ci-artifacts/03-missing-加水印.png (1305161 bytes)
-tab 设置 not found
-shot ci-artifacts/03-missing-设置.png (1305161 bytes)
-tab 拍照 not found
-shot ci-artifacts/03-missing-拍照.png (1305161 bytes)
-tab 相册 not found
-shot ci-artifacts/03-missing-相册.png (1305161 bytes)
-tab 设置 not found
-shot ci-artifacts/03-missing-设置.png (1305324 bytes)
+shot ci-artifacts/02-after-onboarding.png (71337 bytes)
+tap [相册] -> 相册 @ 153,2159
+tap [加水印] -> 加水印 @ 403,2274
+tap [设置] -> 可一次选多张。拍摄时间优先读取照片的 EXIF，没有的可以手动设置；有 GPS 的照片会显示坐标和地址。 @ 540,1260
+tap [拍照] -> 拍照 @ 127,2274
+tap [相册] -> 相册 @ 153,2159
+tap [设置] -> 设置 @ 953,2274
+tap [设置] -> 设置 @ 953,2274
 entry 关于与法律信息 not found
-shot ci-artifacts/04-missing-0.png (1305324 bytes)
+shot ci-artifacts/04-missing-0.png (171250 bytes)
+tap [设置] -> 设置 @ 100,212
 entry 离线地图 not found
-shot ci-artifacts/04-missing-1.png (1305324 bytes)
-shot ci-artifacts/06-coldstart-main.png (1305324 bytes)
+shot ci-artifacts/04-missing-1.png (171250 bytes)
+tap [拍照] -> 每个字段在水印上显示为一行"名称：内容"，内容为空时不显示。拍照时点取景框下方的字段栏，可直接选预设。 @ 540,1822
+shot ci-artifacts/06-coldstart-main.png (71456 bytes)
+focus: mCurrentFocus=Window{fa79dda u0 com.geotagcamera.geotagginglocationonphoto.cn/com.geotagcamera.geotagginglocationonphoto.MainActivity}
 + sleep 1
 + adb shell pkill -INT screenrecord
 + sleep 3
 + adb pull /sdcard/motion.mp4 ci-artifacts/motion.mp4
-/sdcard/motion.mp4: 1 file pulled, 0 skipped. 108.5 MB/s (4650141 bytes in 0.041s)
+/sdcard/motion.mp4: 1 file pulled, 0 skipped. 50.8 MB/s (3518519 bytes in 0.066s)
++ echo '== crash check =='
+== crash check ==
++ adb logcat -d -b crash
++ tail -40
 + ls -lh ci-artifacts
-total 15M
--rw-r--r-- 1 runner runner  626 Dec 17 05:29 00-env.log
--rw-r--r-- 1 runner runner 1.2K Dec 17 05:29 01-sdk.log
--rw-r--r-- 1 runner runner 1.3M Dec 17 05:35 02-after-onboarding.png
--rw-r--r-- 1 runner runner  424 Dec 17 05:29 02-patch.log
--rw-r--r-- 1 runner runner 4.9K Dec 17 05:33 03-build.log
--rw-r--r-- 1 runner runner 1.3M Dec 17 05:35 03-missing-加水印.png
--rw-r--r-- 1 runner runner 1.3M Dec 17 05:35 03-missing-拍照.png
--rw-r--r-- 1 runner runner 1.3M Dec 17 05:35 03-missing-相册.png
--rw-r--r-- 1 runner runner 1.3M Dec 17 05:35 03-missing-设置.png
--rw-r--r-- 1 runner runner 1.3M Dec 17 05:35 04-missing-0.png
--rw-r--r-- 1 runner runner 1.3M Dec 17 05:35 04-missing-1.png
--rw-r--r-- 1 runner runner 4.1K Dec 17 05:36 04-record.log
--rw-r--r-- 1 runner runner  16K Dec 17 05:34 05-sysimage.log
--rw-r--r-- 1 runner runner 1.3M Dec 17 05:36 06-coldstart-main.png
--rw-r--r-- 1 runner runner 7.9K Dec 17 05:36 06-emulator-step.log
--rw-r--r-- 1 runner runner  14K Dec 17 05:34 emulator.log
--rw-r--r-- 1 runner runner 4.5M Dec 17 05:36 motion.mp4
+total 9.1M
+-rw-r--r-- 1 runner runner  626 Dec 17 05:37 00-env.log
+-rw-r--r-- 1 runner runner 161K Dec 17 05:42 01-launched.png
+-rw-r--r-- 1 runner runner 1.2K Dec 17 05:37 01-sdk.log
+-rw-r--r-- 1 runner runner  70K Dec 17 05:42 02-after-onboarding.png
+-rw-r--r-- 1 runner runner  424 Dec 17 05:37 02-patch.log
+-rw-r--r-- 1 runner runner 4.9K Dec 17 05:40 03-build.log
+-rw-r--r-- 1 runner runner 1.3M Dec 17 05:37 03-missing-加水印.png
+-rw-r--r-- 1 runner runner 1.3M Dec 17 05:37 03-missing-拍照.png
+-rw-r--r-- 1 runner runner 1.3M Dec 17 05:37 03-missing-相册.png
+-rw-r--r-- 1 runner runner 1.3M Dec 17 05:37 03-missing-设置.png
+-rw-r--r-- 1 runner runner 168K Dec 17 05:43 04-missing-0.png
+-rw-r--r-- 1 runner runner 168K Dec 17 05:43 04-missing-1.png
+-rw-r--r-- 1 runner runner 4.3K Dec 17 05:43 04-record.log
+-rw-r--r-- 1 runner runner  16K Dec 17 05:41 05-sysimage.log
+-rw-r--r-- 1 runner runner  70K Dec 17 05:43 06-coldstart-main.png
+-rw-r--r-- 1 runner runner 8.0K Dec 17 05:43 06-emulator-step.log
+-rw-r--r-- 1 runner runner  14K Dec 17 05:42 emulator.log
+-rw-r--r-- 1 runner runner 3.4M Dec 17 05:43 motion.mp4

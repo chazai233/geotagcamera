@@ -32,9 +32,8 @@ Daemon will be stopped at the end of the build
 > Task :app:parseFossDebugLocalResources
 > Task :app:processFossDebugMainManifest
 > Task :app:processFossDebugManifest
-> Task :app:mergeFossDebugShaders
 > Task :app:javaPreCompileFossDebug
-> Task :app:processFossDebugManifestForPackage
+> Task :app:mergeFossDebugShaders
 > Task :app:compileFossDebugShaders NO-SOURCE
 > Task :app:generateFossDebugAssets UP-TO-DATE
 > Task :app:mergeFossDebugAssets
@@ -42,8 +41,8 @@ Daemon will be stopped at the end of the build
 > Task :app:desugarFossDebugFileDependencies
 > Task :app:mergeFossDebugJniLibFolders
 > Task :app:checkFossDebugDuplicateClasses
+> Task :app:processFossDebugManifestForPackage
 > Task :app:mergeFossDebugNativeLibs
-> Task :app:processFossDebugResources
 > Task :app:mergeExtDexFossDebug
 > Task :app:mergeLibDexFossDebug
 
@@ -53,6 +52,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:validateSigningFossDebug
 > Task :app:writeFossDebugAppMetadata
 > Task :app:writeFossDebugSigningConfigVersions
+> Task :app:processFossDebugResources
 > Task :app:kspFossDebugKotlin
 > Task :app:compileFossDebugKotlin
 w: file:///home/runner/work/geotagcamera/geotagcamera/app/src/main/java/com/geotagcamera/geotagginglocationonphoto/export/PhotoExport.kt:95:77 Redundant call of conversion method.
@@ -74,5 +74,5 @@ w: file:///home/runner/work/geotagcamera/geotagcamera/app/src/main/java/com/geot
 > Task :app:createFossDebugApkListingFileRedirect
 > Task :app:assembleFossDebug
 
-BUILD SUCCESSFUL in 3m 33s
+BUILD SUCCESSFUL in 3m 7s
 41 actionable tasks: 41 executed
