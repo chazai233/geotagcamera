@@ -64,7 +64,9 @@ adb shell svc power stayon true || true
 adb shell settings put system screen_off_timeout 1800000 || true
 adb shell settings put global window_animation_scale 1.0 || true
 adb shell settings put global transition_animation_scale 1.0 || true
-adb shell settings put global animator_duration_scale 1.0 || true
+# 5x slow-motion: Compose reads animator_duration_scale, so 220ms crossfades last 1.1s
+# and survive the software renderer low frame rate in the screenrecord.
+adb shell settings put global animator_duration_scale 5.0 || true
 adb devices
 
 bash scripts/ci-motion-capture.sh 2>&1 | tee "$OUT/04-record.log"

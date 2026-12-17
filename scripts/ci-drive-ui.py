@@ -34,8 +34,20 @@ print(f"screen: {W}x{H}", flush=True)
 
 
 def dump():
-    sh("adb shell uiautomator dump /sdcard/ui.xml")
-    return sh("adb exec-out cat /sdcard/ui.xml").stdout
+    # uiautomator dump 在界面不空闲时会直接不写文件（返回 ERROR: could not get idle state），
+    # 之前读到的是上一页的旧 xml，导致滚动后找不到设置页条目。这里删旧文件 + 校验输出 + 重试。
+    last = ""
+    for _ in range(4):
+        sh("adb shell rm -f /sdcard/ui.xml")
+        r = sh("adb shell uiautomator dump /sdcard/ui.xml", timeout=90)
+        last = (r.stdout + r.stderr).strip()
+        if "dumped" in last.lower():
+            xml = sh("adb exec-out cat /sdcard/ui.xml").stdout
+            if "<?xml" in xml:
+                return xml
+        time.sleep(1.5)
+    print("dump failed: " + last[:160].replace("\\n", " "), flush=True)
+    return ""
 
 
 def nodes(xml_text):
@@ -88,6 +100,7 @@ def tap_tab(name):
         sh(f"adb shell input tap {n['x']} {n['y']}")
         print(f"tap tab {name} @ {n['x']},{n['y']}", flush=True)
         return True
+    # 底栏不可见（相机页）时按四等分兜底
     idx = TABS.index(name)
     x = int(W * (idx + 0.5) / 4)
     sh(f"adb shell input tap {x} {int(H * 0.947)}")
@@ -123,7 +136,7 @@ def back():
     sh("adb shell input keyevent 4")
 
 
-def scroll_to(wanted, max_swipes=10):
+def scroll_to(wanted, max_swipes=14):
     """Scroll the current page down until one of the labels shows up above the bottom bar."""
     for i in range(max_swipes):
         n = find_label(dump(), wanted, y_max=int(H * 0.88))
@@ -149,13 +162,13 @@ def main():
     else:
         sh(f"adb shell input tap {int(W * 0.933)} {int(H * 0.092)}")
         print("tap gear (fallback)", flush=True)
-    time.sleep(2.2)
+    time.sleep(2.8)
     shot("03-settings")
 
-    # 标签之间交叉淡入。
+    # 标签之间交叉淡入。（CI 把 animator_duration_scale 设为 5，转场放慢 5 倍便于看清）
     for label in ["相册", "加水印", "设置", "相册", "设置"]:
         tap_tab(label)
-        time.sleep(2.2)
+        time.sleep(2.8)
 
     # 设置页 -> 子页面（共享轴横向推入）再返回。
     for i, entry in enumerate(["关于与法律信息", "离线地图"]):
@@ -166,15 +179,15 @@ def main():
             continue
         sh(f"adb shell input tap {n['x']} {n['y']}")
         print(f"open [{entry}] @ {n['x']},{n['y']}", flush=True)
-        time.sleep(2.2)
+        time.sleep(3.2)
         shot(f"05-sub-{i}")
         back()
-        time.sleep(2.2)
+        time.sleep(3.2)
         shot(f"05-back-{i}")
 
     # 回到相机页。
     tap_tab("拍照")
-    time.sleep(2.0)
+    time.sleep(2.6)
     shot("05-back-camera")
 
     # 冷启动：开屏 -> 主界面的淡入。
