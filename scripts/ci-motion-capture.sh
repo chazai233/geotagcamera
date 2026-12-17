@@ -24,8 +24,18 @@ LAUNCHER=$(adb shell cmd package resolve-activity --brief -c android.intent.cate
 echo "LAUNCHER=$LAUNCHER"
 export ACT_LAUNCHER="$LAUNCHER"
 
+# 刚启动完的系统桌面偶尔会 ANR：先回到桌面并关掉系统弹窗，再拉起应用；没到前台就重试。
+adb shell input keyevent KEYCODE_HOME || true
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
+sleep 3
 adb shell am start -W -n "$LAUNCHER" || adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 || true
 sleep 6
+for try in 1 2 3; do
+  if adb shell dumpsys window 2>/dev/null | grep -i mCurrentFocus | grep -q "geotagginglocationonphoto"; then break; fi
+  echo "app not in foreground (try $try), retrying launch"
+  adb shell am start -W -n "$LAUNCHER" || true
+  sleep 6
+done
 echo "== focus =="
 adb shell dumpsys window 2>/dev/null | grep -i "mCurrentFocus\|mFocusedApp" | head -3 || true
 adb exec-out screencap -p > "$OUT/01-launched.png" || true

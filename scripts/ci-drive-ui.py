@@ -121,7 +121,7 @@ def focus():
     print("focus: " + out.replace("\n", " | "), flush=True)
 
 
-PRIMER = ["继续", "允许", "While using the app", "Allow", "OK", "确定", "开始", "跳过", "下一步", "完成", "知道了"]
+PRIMER = ["继续", "允许", "While using the app", "Allow", "OK", "确定", "开始", "跳过", "下一步", "完成", "知道了", "等待", "Close app", "关闭应用"]
 
 
 def settle(rounds=12):
