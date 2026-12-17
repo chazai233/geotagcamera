@@ -1,0 +1,78 @@
+Downloading https://services.gradle.org/distributions/gradle-8.14.3-bin.zip
+.............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%..............100%
+
+Welcome to Gradle 8.14.3!
+
+Here are the highlights of this release:
+ - Java 24 support
+ - GraalVM Native Image toolchain selection
+ - Enhancements to test reporting
+ - Build Authoring improvements
+
+For more details see https://docs.gradle.org/8.14.3/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:copyLegalDocs
+> Task :app:preBuild
+> Task :app:preFossDebugBuild
+> Task :app:mergeFossDebugNativeDebugMetadata NO-SOURCE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:generateFossDebugBuildConfig
+> Task :app:checkFossDebugAarMetadata
+> Task :app:processFossDebugNavigationResources
+> Task :app:generateFossDebugResValues
+> Task :app:compileFossDebugNavigationResources
+> Task :app:mapFossDebugSourceSetPaths
+> Task :app:generateFossDebugResources
+> Task :app:packageFossDebugResources
+> Task :app:mergeFossDebugResources
+> Task :app:createFossDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksFossDebug
+> Task :app:parseFossDebugLocalResources
+> Task :app:processFossDebugMainManifest
+> Task :app:processFossDebugManifest
+> Task :app:javaPreCompileFossDebug
+> Task :app:mergeFossDebugShaders
+> Task :app:compileFossDebugShaders NO-SOURCE
+> Task :app:generateFossDebugAssets UP-TO-DATE
+> Task :app:mergeFossDebugAssets
+> Task :app:processFossDebugManifestForPackage
+> Task :app:compressFossDebugAssets
+> Task :app:desugarFossDebugFileDependencies
+> Task :app:mergeFossDebugJniLibFolders
+> Task :app:checkFossDebugDuplicateClasses
+> Task :app:mergeFossDebugNativeLibs
+> Task :app:processFossDebugResources
+> Task :app:mergeExtDexFossDebug
+> Task :app:mergeLibDexFossDebug
+
+> Task :app:stripFossDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so, libimage_processing_util_jni.so, libmaplibre.so, libsurface_util_jni.so. Run with --info option to learn more.
+
+> Task :app:validateSigningFossDebug
+> Task :app:writeFossDebugAppMetadata
+> Task :app:writeFossDebugSigningConfigVersions
+> Task :app:kspFossDebugKotlin
+> Task :app:compileFossDebugKotlin
+w: file:///home/runner/work/geotagcamera/geotagcamera/app/src/main/java/com/geotagcamera/geotagginglocationonphoto/export/PhotoExport.kt:95:77 Redundant call of conversion method.
+w: file:///home/runner/work/geotagcamera/geotagcamera/app/src/main/java/com/geotagcamera/geotagginglocationonphoto/location/map/MapEngine.kt:61:14 'fun withStyle(uri: String?): MapSnapshotter.Options' is deprecated. use {@link  #withStyleBuilder(Style.Builder)} instead.
+w: file:///home/runner/work/geotagcamera/geotagcamera/app/src/main/java/com/geotagcamera/geotagginglocationonphoto/location/map/MapEngine.kt:91:22 'fun withStyle(uri: String?): MapSnapshotter.Options' is deprecated. use {@link  #withStyleBuilder(Style.Builder)} instead.
+w: file:///home/runner/work/geotagcamera/geotagcamera/app/src/main/java/com/geotagcamera/geotagginglocationonphoto/stamp/StampSpec.kt:100:27 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/geotagcamera/geotagcamera/app/src/main/java/com/geotagcamera/geotagginglocationonphoto/ui/common/ProofCard.kt:104:64 Unnecessary safe call on a non-null receiver of type 'ProofClaims'.
+w: file:///home/runner/work/geotagcamera/geotagcamera/app/src/main/java/com/geotagcamera/geotagginglocationonphoto/ui/common/ProofCard.kt:128:28 'val Icons.Outlined.HelpOutline: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.HelpOutline.
+w: file:///home/runner/work/geotagcamera/geotagcamera/app/src/main/java/com/geotagcamera/geotagginglocationonphoto/ui/detail/PhotoDetailScreen.kt:198:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///home/runner/work/geotagcamera/geotagcamera/app/src/main/java/com/geotagcamera/geotagginglocationonphoto/ui/gallery/GalleryScreen.kt:148:41 'val Icons.Outlined.DriveFileMove: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.DriveFileMove.
+
+> Task :app:compileFossDebugJavaWithJavac
+> Task :app:dexBuilderFossDebug
+> Task :app:mergeFossDebugGlobalSynthetics
+> Task :app:processFossDebugJavaRes
+> Task :app:mergeProjectDexFossDebug
+> Task :app:mergeFossDebugJavaResource
+> Task :app:packageFossDebug
+> Task :app:createFossDebugApkListingFileRedirect
+> Task :app:assembleFossDebug
+
+BUILD SUCCESSFUL in 4m 24s
+41 actionable tasks: 41 executed
