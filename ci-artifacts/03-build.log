@@ -26,24 +26,24 @@ Daemon will be stopped at the end of the build
 > Task :app:mapFossDebugSourceSetPaths
 > Task :app:generateFossDebugResources
 > Task :app:packageFossDebugResources
-> Task :app:mergeFossDebugResources
 > Task :app:createFossDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksFossDebug
+> Task :app:mergeFossDebugResources
 > Task :app:parseFossDebugLocalResources
 > Task :app:processFossDebugMainManifest
 > Task :app:processFossDebugManifest
-> Task :app:processFossDebugManifestForPackage
 > Task :app:javaPreCompileFossDebug
 > Task :app:mergeFossDebugShaders
 > Task :app:compileFossDebugShaders NO-SOURCE
 > Task :app:generateFossDebugAssets UP-TO-DATE
 > Task :app:mergeFossDebugAssets
+> Task :app:processFossDebugManifestForPackage
 > Task :app:compressFossDebugAssets
 > Task :app:desugarFossDebugFileDependencies
 > Task :app:mergeFossDebugJniLibFolders
 > Task :app:checkFossDebugDuplicateClasses
-> Task :app:processFossDebugResources
 > Task :app:mergeFossDebugNativeLibs
+> Task :app:processFossDebugResources
 > Task :app:mergeExtDexFossDebug
 > Task :app:mergeLibDexFossDebug
 
@@ -74,5 +74,5 @@ w: file:///home/runner/work/geotagcamera/geotagcamera/app/src/main/java/com/geot
 > Task :app:createFossDebugApkListingFileRedirect
 > Task :app:assembleFossDebug
 
-BUILD SUCCESSFUL in 4m 26s
+BUILD SUCCESSFUL in 3m 9s
 41 actionable tasks: 41 executed
