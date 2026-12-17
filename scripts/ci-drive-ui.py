@@ -115,15 +115,21 @@ def main():
 
     settle()
     time.sleep(1.0)
-    shot("02-after-onboarding")
+    shot("02-camera")
 
-    for label in ["相册", "加水印", "设置", "拍照", "相册", "设置"]:
+    # 相机页不显示底栏：从右上角齿轮进入「设置」，之后底栏才出现。
+    sh("adb shell input tap 1008 220")
+    print("tap gear (settings) @ 1008,220", flush=True)
+    time.sleep(2.2)
+    shot("03-settings")
+
+    # 标签之间交叉淡入。
+    for label in ["相册", "加水印", "设置", "相册", "设置"]:
         tap_tab(label)
         time.sleep(2.2)
 
+    # 设置页 -> 子页面（共享轴横向推入）再返回。
     for i, entry in enumerate(["关于与法律信息", "离线地图"]):
-        tap_tab("设置")
-        time.sleep(1.5)
         n = scroll_to([entry])
         if not n:
             print(f"entry {entry} not found after scrolling", flush=True)
@@ -137,8 +143,12 @@ def main():
         time.sleep(2.2)
         shot(f"05-back-{i}")
 
+    # 回到相机页（底栏在这里存在，可以直接点）。
     tap_tab("拍照")
-    time.sleep(1.5)
+    time.sleep(2.0)
+    shot("05-back-camera")
+
+    # 冷启动：开屏 -> 主界面的淡入。
     sh(f"adb shell am force-stop {PKG}")
     time.sleep(1.0)
     sh(f"adb shell am start -W -n {LAUNCHER}")
